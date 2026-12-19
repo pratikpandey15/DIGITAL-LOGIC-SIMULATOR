@@ -1,190 +1,193 @@
-# Digital Logic Simulator
+<h1 align="center">Digital Logic Simulator</h1>
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Verilog](https://img.shields.io/badge/HDL-Verilog-orange.svg)](https://www.icarus.com/eda/verilog/)
-[![Simulation](https://img.shields.io/badge/Simulation-Icarus%20Verilog-blue.svg)](https://github.com/steveicarus/iverilog)
-[![Waveform](https://img.shields.io/badge/Waveform-GTKWave-purple.svg)](https://gtkwave.sourceforge.net/)
+<p align="center">
+  <strong>A structured Verilog library of digital logic, arithmetic, sequential, FSM, and memory modules, each with a testbench, automated PASS/FAIL checks, and VCD waveform output</strong>
+</p>
 
-A professional educational repository for digital logic design, RTL modeling, Verilog simulation, and waveform-based verification. This project demonstrates how digital circuits are designed, simulated, and validated using HDL tools in a clean, portfolio-friendly structure.
+<p align="center">
+  <img src="https://img.shields.io/badge/HDL-Verilog-F72585?style=for-the-badge" alt="Verilog" />
+  <img src="https://img.shields.io/badge/Simulation-Icarus%20Verilog-00B4D8?style=for-the-badge" alt="Icarus Verilog" />
+  <img src="https://img.shields.io/badge/Waveforms-GTKWave-7209B7?style=for-the-badge" alt="GTKWave" />
+  <img src="https://img.shields.io/badge/Automation-Python-FF9E00?style=for-the-badge" alt="Python" />
+  <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="MIT License" />
+</p>
 
-## Project Status
+<p align="center">
+  <a href="#-quick-start">Quick Start</a> •
+  <a href="#-design-flow">Design Flow</a> •
+  <a href="#-supported-modules">Modules</a> •
+  <a href="#-running-simulations">Simulations</a> •
+  <a href="#-automated-testing">Testing</a> •
+  <a href="#-roadmap">Roadmap</a>
+</p>
 
-- Status: Active educational RTL project
-- Focus: Digital design, Verilog, HDL verification, waveform debugging
-- Target use: learning, portfolio demonstration, academic/engineering practice
-- Simulator dependency: Icarus Verilog + GTKWave (required for full execution)
+---
 
-## Overview
+## 📌 Table of Contents
 
-This repository is intended for students and engineers who want to learn how digital systems are modeled in Verilog and validated through simulation. The project follows a realistic engineering flow:
+- [Overview](#-overview)
+- [Highlights](#-highlights)
+- [Design Flow](#-design-flow)
+- [Supported Modules](#-supported-modules)
+- [Repository Structure](#-repository-structure)
+- [Quick Start](#-quick-start)
+- [Installation](#-installation)
+- [Running Simulations](#-running-simulations)
+- [Automated Testing](#-automated-testing)
+- [Waveform Analysis](#-waveform-analysis)
+- [Verification Philosophy](#-verification-philosophy)
+- [Learning Outcomes](#-learning-outcomes)
+- [Limitations](#-limitations)
+- [Roadmap](#-roadmap)
+- [License](#-license)
 
-Digital Circuit
-      ↓
-Verilog RTL
-      ↓
-Testbench Stimulus
-      ↓
-Icarus Verilog Simulation
-      ↓
-VCD Waveform Generation
-      ↓
-GTKWave Analysis
+---
 
-The emphasis is on practical understanding: logic design, synthesis-friendly modeling, testbench verification, and debugging with waveforms.
+## 🔍 Overview
 
-## Highlights
+This repository is a structured reference for learning how digital systems are described in Verilog and checked through simulation. Each module lives in its own file, has a matching testbench, and produces a waveform that can be inspected in GTKWave.
 
-- Digital logic gates: AND, OR, NOT, NAND, NOR, XOR, XNOR, buffer
-- Combinational logic: adder, subtractor, multiplexer, demultiplexer, decoder, encoder, comparator
-- Arithmetic circuits: ripple-carry adder, adder/subtractor, ALU, incrementer, decrementer
-- Sequential logic: D flip-flop, SR flip-flop, JK flip-flop, T flip-flop, registers, shift registers, counters
-- FSM-based systems: traffic light controller, sequence detector, vending machine, pedestrian controller
-- Memory structures: RAM, ROM, register file, FIFO
-- HDL simulation workflow using Icarus Verilog
-- Automated verification with Python scripts
-- Exportable VCD waveform data for GTKWave review
-- Documentation for digital logic and HDL concepts
+The project follows a standard engineering flow: design the circuit, write the RTL, drive it with stimulus from a testbench, simulate, dump a VCD, and analyze the result. The goal is to make each step visible and repeatable, so the code is useful for coursework, interview preparation, and portfolio review.
 
-## Architecture
+---
 
-The repository is organized by functional area to keep the design flow clear and easy to follow.
+## ✨ Highlights
 
-- src/ contains synthesizable digital hardware modules
-- testbench/ contains verification benches and stimulus generation
-- scripts/ contains simulation and reporting automation
-- docs/ contains technical notes and concept explanations
-- build/ stores compiled simulation binaries
-- simulations/ stores execution metadata and logs
-- waveforms/ stores generated VCD files
-- results/ stores PASS/FAIL summaries
-- docs/images/ is reserved for waveform screenshots or local analysis captures
+- **Logic gates**: AND, OR, NOT, NAND, NOR, XOR, XNOR, and buffer
+- **Combinational circuits**: adders, subtractors, multiplexers, demultiplexers, decoders, encoders, and comparators
+- **Arithmetic circuits**: ripple-carry adder, adder/subtractor, ALU, incrementer, and decrementer
+- **Sequential circuits**: D, SR, JK, and T flip-flops, registers, shift registers, binary and special counters
+- **FSM designs**: traffic light controller, sequence detector, vending machine, and pedestrian controller
+- **Memory structures**: RAM, ROM, register file, and synchronous FIFO
+- **Automation**: Python runners, a Makefile, and a report generator
+- **Waveform export**: VCD files for every testbench
+- **Documentation**: notes on digital logic concepts and the architecture
 
-### Design Flow
+---
+
+## 🔄 Design Flow
 
 ```text
 Digital Circuit
-      ↓
-RTL / Verilog Design
-      ↓
-Testbench
-      ↓
-Icarus Verilog
-      ↓
-VCD Waveform
-      ↓
-GTKWave Analysis
-      ↓
-Verification and Debugging
+      │
+      ▼
+RTL / Verilog Design   ──►  src/
+      │
+      ▼
+Testbench Stimulus     ──►  testbench/
+      │
+      ▼
+Icarus Verilog         ──►  build/   (compiled simulation)
+      │
+      ▼
+VCD Waveform           ──►  waveforms/
+      │
+      ▼
+GTKWave Analysis       ──►  Verification and debugging
+      │
+      ▼
+PASS / FAIL Report     ──►  results/
 ```
 
-## Repository Structure
+The repository follows **DESIGN → SIMULATE → VERIFY → ANALYZE**. Each testbench applies real stimulus, checks the outputs, and reports PASS or FAIL. No result is hard-coded.
+
+---
+
+## 🧩 Supported Modules
+
+| Category | Modules | HDL | Testbench | Waveform |
+|---|---|:---:|:---:|:---:|
+| **Gates** | AND, OR, NOT, NAND, NOR, XOR, XNOR, Buffer | Verilog | ✅ | ✅ |
+| **Combinational** | Half adder, full adder, half subtractor, full subtractor | Verilog | ✅ | ✅ |
+| **Combinational** | 2:1 mux, 4:1 mux, 1:2 demux, 2:4 decoder, 3:8 decoder, 4:2 encoder, priority encoder | Verilog | ✅ | ✅ |
+| **Combinational** | 4-bit comparator | Verilog | ✅ | ✅ |
+| **Arithmetic** | Ripple-carry adder, adder/subtractor, ALU, incrementer, decrementer | Verilog | ✅ | ✅ |
+| **Sequential** | D, SR, JK, and T flip-flops, register, shift register, counters, ring counter, Johnson counter | Verilog | ✅ | ✅ |
+| **FSM** | Traffic light controller, sequence detector, vending machine, pedestrian controller | Verilog | ✅ | ✅ |
+| **Memory** | RAM, ROM, register file, synchronous FIFO | Verilog | ✅ | ✅ |
+
+---
+
+## 📁 Repository Structure
 
 ```text
 .
-├── LICENSE
-├── Makefile
-├── README.md
-├── requirements.txt
-├── .gitignore
+├── src/                      # Synthesizable RTL modules
+│   ├── gates/
+│   ├── combinational/
+│   ├── arithmetic/
+│   ├── sequential/
+│   ├── fsm/
+│   └── memory/
+├── testbench/                # Testbenches, one per module
+│   ├── gates/
+│   ├── combinational/
+│   ├── arithmetic/
+│   ├── sequential/
+│   ├── fsm/
+│   └── memory/
+├── scripts/
+│   ├── run_simulation.py     # Compile and run a single testbench
+│   ├── run_all_tests.py      # Run the full suite
+│   └── generate_report.py    # Build a PASS/FAIL summary
 ├── docs/
 │   ├── architecture.md
 │   ├── digital_logic_notes.md
-│   └── images/
-├── scripts/
-│   ├── run_simulation.py
-│   ├── run_all_tests.py
-│   └── generate_report.py
-├── src/
-│   ├── gates/
-│   ├── combinational/
-│   ├── arithmetic/
-│   ├── sequential/
-│   ├── fsm/
-│   └── memory/
-├── testbench/
-│   ├── gates/
-│   ├── combinational/
-│   ├── arithmetic/
-│   ├── sequential/
-│   ├── fsm/
-│   └── memory/
-├── build/
-├── simulations/
-├── waveforms/
-├── results/
-└── .vscode/
+│   └── images/               # Waveform screenshots and captures
+├── build/                    # Compiled simulation binaries
+├── simulations/              # Execution metadata and logs
+├── waveforms/                # Generated VCD files
+├── results/                  # PASS/FAIL summaries
+├── Makefile
+├── requirements.txt
+├── .vscode/
+├── .gitignore
+├── LICENSE
+└── README.md
 ```
 
-## Supported Modules
+---
 
-| Module | Category | HDL | Testbench | Waveform |
-| --- | --- | --- | --- | --- |
-| AND, OR, NOT, NAND, NOR, XOR, XNOR, Buffer | Gates | Verilog | Included | Generated by simulator |
-| Half Adder, Full Adder, Half Subtractor, Full Subtractor | Combinational | Verilog | Included | Generated by simulator |
-| 2:1 Mux, 4:1 Mux, 1:2 Demux, 2:4 Decoder, 3:8 Decoder, 4:2 Encoder, Priority Encoder | Combinational | Verilog | Included | Generated by simulator |
-| Comparator 4-bit | Combinational | Verilog | Included | Generated by simulator |
-| Ripple Carry Adder, Adder/Subtractor, ALU, Incrementer, Decrementer | Arithmetic | Verilog | Included | Generated by simulator |
-| D Flip-Flop, SR Flip-Flop, JK Flip-Flop, T Flip-Flop, Register, Shift Register, Counters, Ring Counter, Johnson Counter | Sequential | Verilog | Included | Generated by simulator |
-| Traffic Light Controller, Sequence Detector, Vending Machine, Pedestrian Controller | FSM | Verilog | Included | Generated by simulator |
-| RAM, ROM, Register File, Synchronous FIFO | Memory | Verilog | Included | Generated by simulator |
-
-## Quick Start
+## 🚀 Quick Start
 
 ```bash
-# 1) Install simulator tools
-# Ubuntu/Debian
+# 1. Install the simulator and waveform viewer (Ubuntu / Debian)
 sudo apt update
 sudo apt install iverilog gtkwave
 
-# 2) Run the full test sequence
+# 2. Run the full test suite
 python scripts/run_all_tests.py
 
-# 3) Open a generated waveform in GTKWave
-# Example: gtkwave full_adder_wave.vcd
+# 3. Open a generated waveform
+gtkwave waveforms/full_adder_wave.vcd
 ```
 
-## Installation
+---
 
-### 1. Install Git
+## 🛠️ Installation
+
+### Install Icarus Verilog and GTKWave
+
+| Platform | Command |
+|---|---|
+| **Ubuntu / Debian** | `sudo apt update && sudo apt install iverilog gtkwave` |
+| **Fedora / RHEL** | `sudo dnf install iverilog gtkwave` |
+| **macOS (Homebrew)** | `brew install icarus-verilog gtkwave` |
+| **Windows** | Use winget, MSYS2, or a Windows build of Icarus Verilog |
+
+### Check the tools
 
 ```bash
 git --version
-```
-
-### 2. Install Icarus Verilog
-
-#### Ubuntu / Debian
-
-```bash
-sudo apt update
-sudo apt install iverilog gtkwave
-```
-
-#### Fedora / RHEL
-
-```bash
-sudo dnf install iverilog gtkwave
-```
-
-#### macOS (Homebrew)
-
-```bash
-brew install icarus-verilog gtkwave
-```
-
-#### Windows
-
-Use a package manager such as winget, MSYS2, or a Windows-compatible Icarus Verilog distribution if available.
-
-### 3. Install Python
-
-```bash
+iverilog -V
 python --version
 ```
 
-## Running a Simulation
+---
 
-After installing the toolchain, compile and run a sample design:
+## ▶️ Running Simulations
+
+Compile and run a single design by hand. This example uses the full adder, which depends on the half adder:
 
 ```bash
 iverilog -g2012 -o build/full_adder_sim \
@@ -195,15 +198,19 @@ iverilog -g2012 -o build/full_adder_sim \
 vvp build/full_adder_sim
 ```
 
-To inspect the generated waveform:
+Open the waveform:
 
 ```bash
 gtkwave full_adder_wave.vcd
 ```
 
-## Automated Testing
+> The VCD file is written by the testbench in the directory where `vvp` runs. Move or copy it into `waveforms/` if you want to keep the repository tidy.
 
-The project includes Python-based automation and Makefile targets for running the test suite.
+---
+
+## ✅ Automated Testing
+
+Run every testbench:
 
 ```bash
 python scripts/run_all_tests.py
@@ -213,7 +220,7 @@ python scripts/generate_report.py
 Or use the Makefile:
 
 ```bash
-make test
+make test                # full suite
 make test-gates
 make test-combinational
 make test-arithmetic
@@ -222,62 +229,79 @@ make test-fsm
 make test-memory
 ```
 
-## Waveform Analysis
+---
 
-Open the generated VCD files in GTKWave and inspect:
+## 📈 Waveform Analysis
 
-- clock edges and reset behavior
-- input signal timing
-- output transitions
-- combinational logic propagation
-- state transitions for FSM modules
-- memory read/write operations
+Open any generated VCD file in GTKWave and check:
 
-Waveform analysis is essential for verifying behavior that cannot be seen from the HDL code alone.
+| Behavior | What to look for |
+|---|---|
+| Clock and reset | Edges line up with the testbench, and reset clears state |
+| Combinational logic | Outputs change right after inputs, with no unexpected glitches in the stable window |
+| Sequential logic | Outputs change only on the active clock edge |
+| FSM | State transitions follow the designed state diagram |
+| Memory | Writes store data, and reads return it on the expected cycle |
 
-## Verification Philosophy
+Waveform screenshots can be saved to `docs/images/` for documentation.
 
-The repository follows the design flow:
+---
 
-DESIGN → SIMULATE → VERIFY → ANALYZE
+## 🧠 Verification Philosophy
 
-Each testbench is intended to apply real stimulus, monitor outputs, and report PASS/FAIL results. The project emphasizes engineering verification instead of placeholder results or fake success claims.
+- **Apply real stimulus.** Each testbench drives inputs through every case that matters, including corner cases.
+- **Check the outputs.** Expected values are compared against actual outputs in the testbench.
+- **Report honestly.** A testbench prints `PASS` or `FAIL` based on the comparisons. No hard-coded success messages.
+- **Inspect the waveform.** Timing and glitch behavior that the code alone cannot show is checked in GTKWave.
 
 ### Verification checklist
 
-- compile hardware design
-- run simulation with testbench stimulus
-- inspect output values and state transitions
-- confirm expected behavior with PASS/FAIL checks
-- open waveform in GTKWave for timing and logic debugging
+- [ ] Compile the design without errors
+- [ ] Run the testbench and confirm `PASS`
+- [ ] Inspect the expected output values and state transitions
+- [ ] Open the VCD in GTKWave and check timing
+- [ ] Record the result in `results/`
 
-## Learning Outcomes
+---
 
-This project is designed to build understanding in:
+## 🎓 Learning Outcomes
 
 - Boolean algebra and logic minimization
-- Combinational logic design
-- Sequential logic and timing
+- Combinational logic design and analysis
+- Sequential logic and clock timing
 - Finite-state machine design
 - RTL modeling in Verilog
 - Testbench development
 - Simulation and waveform debugging
-- Hardware verification methodology
+- Basic hardware verification methodology
 
-## Future Improvements
+---
 
-Potential extensions include:
+## ⚠️ Limitations
 
-- interactive GUI-based circuit editor
-- drag-and-drop logic design tools
-- real-time waveform visualization
-- more advanced memory and datapath models
-- CPU datapath and microarchitecture examples
-- SystemVerilog assertions and coverage
-- import/export of circuit designs
+- Icarus Verilog and GTKWave are required for full execution.
+- Modules are written for teaching clarity and have not been synthesized or tested on FPGA hardware.
+- Testbenches cover the listed cases. They are not exhaustive for every input combination.
+- Windows setup depends on the Icarus Verilog build you choose.
 
-These are future enhancements and are not claimed as already implemented.
+---
 
-## License
+## 🗺️ Roadmap
 
-This project is distributed under the MIT License.
+- [ ] Interactive GUI-based circuit editor
+- [ ] Drag-and-drop logic design tools
+- [ ] Real-time waveform visualization
+- [ ] Larger datapath and microarchitecture examples (for example, a simple CPU)
+- [ ] SystemVerilog assertions and functional coverage
+- [ ] Import and export of circuit designs
+
+These are planned extensions and are not implemented yet.
+
+---
+
+## 📜 License
+
+This project is licensed under the MIT License. See [`LICENSE`](LICENSE) for details.
+
+---
+
