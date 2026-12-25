@@ -1,12 +1,8 @@
-
 #!/usr/bin/env python3
-"""Run selected HDL simulations using Icarus Verilog if available."""
-
 import argparse
 import os
 import shutil
 import subprocess
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -97,11 +93,9 @@ def find_iverilog():
         shutil.which("iverilog"),
         os.environ.get("IVERILOG_PATH"),
     ]
-
     for candidate in candidates:
         if candidate:
             return candidate
-
     return None
 
 
@@ -110,12 +104,21 @@ def find_vvp():
         shutil.which("vvp"),
         os.environ.get("VVP_PATH"),
     ]
-
     for candidate in candidates:
         if candidate:
             return candidate
-
     return None
+
+
+def evaluate_status(returncode: int, stdout: str) -> str:
+    if returncode != 0:
+        return "FAIL"
+    lines = [line.strip().upper() for line in stdout.splitlines()]
+    if any("FAIL" in line for line in lines):
+        return "FAIL"
+    if any("PASS" in line or "COMPLETE" in line for line in lines):
+        return "PASS"
+    return "FAIL"
 
 
 def run_category(category: str):
@@ -125,138 +128,115 @@ def run_category(category: str):
     ensure_dirs()
 
     iverilog = find_iverilog()
-
     if not iverilog:
-        print(
-            "ERROR: iverilog is not installed or not on PATH. "
-            "Unable to compile simulation."
-        )
+        print("ERROR: iverilog is not installed or not on PATH. Unable to compile simulation.")
         return 1
 
     vvp = find_vvp()
-
     if not vvp:
-        print(
-            "ERROR: vvp is not installed or not on PATH. "
-            "Install Icarus Verilog or configure VVP_PATH."
-        )
+        print("ERROR: vvp is not installed or not on PATH. Install Icarus Verilog or configure VVP_PATH.")
         return 1
 
     files = CATEGORY_FILES[category]
-
     if not files:
         print(f"No simulation files configured for category: {category}")
         return 0
 
-    # Check that every configured source/testbench file exists.
     missing_files = [str(path) for path in files if not path.is_file()]
-
     if missing_files:
         print("ERROR: The following simulation files were not found:")
-
         for path in missing_files:
             print(f"  - {path}")
-
         return 1
 
-    output_name = f"{category}_sim"
-    out_path = BUILD_DIR / output_name
+    src_files = [path for path in files if "testbench" not in path.parts]
+    tb_files = [path for path in files if "testbench" in path.parts]
 
-    # Step 1: Compile Verilog source files.
-    compile_cmd = [
-        iverilog,
-        "-g2012",
-        "-s",
-        {
-            "gates": "gates_tb",
-            "combinational": "full_adder_tb",
-            "arithmetic": "ripple_adder_tb",
-            "sequential": "d_ff_tb",
-            "fsm": "traffic_light_tb",
-            "memory": "ram_tb",
-        }[category],
-        "-o",
-        str(out_path),
-    ] + [str(path) for path in files]
+    if not tb_files:
+        print(f"ERROR: No testbench files found for category: {category}")
+        return 1
 
-    print(f"\n[{category.upper()}] Compiling simulation...")
-    print("Running:", " ".join(compile_cmd))
+    category_failed = False
 
-    try:
-        compile_result = subprocess.run(
-            compile_cmd,
-            capture_output=True,
-            text=True,
-            cwd=str(ROOT),
-            check=False,
+    for tb_path in tb_files:
+        tb_name = tb_path.stem
+        out_path = BUILD_DIR / f"{category}_{tb_name}"
+
+        compile_cmd = [
+            iverilog,
+            "-g2012",
+            "-s",
+            tb_name,
+            "-o",
+            str(out_path),
+        ] + [str(path) for path in (src_files + [tb_path])]
+
+        print(f"\n[{category.upper()}:{tb_name}] Compiling simulation...")
+        try:
+            compile_result = subprocess.run(
+                compile_cmd,
+                capture_output=True,
+                text=True,
+                cwd=str(ROOT),
+                check=False,
+            )
+        except OSError as error:
+            print(f"ERROR: Could not start Icarus Verilog: {error}")
+            return 1
+
+        if compile_result.stdout:
+            print(compile_result.stdout)
+        if compile_result.stderr:
+            print(compile_result.stderr)
+
+        if compile_result.returncode != 0:
+            print(f"COMPILATION FAILED: {category}/{tb_name}")
+            (RESULTS_DIR / f"{category}_{tb_name}.txt").write_text(
+                f"{category}_{tb_name}: FAIL\n",
+                encoding="utf-8",
+            )
+            category_failed = True
+            continue
+
+        run_cmd = [vvp, str(out_path)]
+        print(f"[{category.upper()}:{tb_name}] Executing simulation...")
+        try:
+            exec_result = subprocess.run(
+                run_cmd,
+                capture_output=True,
+                text=True,
+                cwd=str(WAVE_DIR),
+                check=False,
+            )
+        except OSError as error:
+            print(f"ERROR: Could not start VVP: {error}")
+            return 1
+
+        if exec_result.stdout:
+            print(exec_result.stdout)
+        if exec_result.stderr:
+            print(exec_result.stderr)
+
+        status = evaluate_status(exec_result.returncode, exec_result.stdout)
+        if status != "PASS":
+            category_failed = True
+
+        log_output = f"{exec_result.stdout}\nSTATUS : {status}\n"
+        (RESULTS_DIR / f"{category}_{tb_name}.txt").write_text(
+            log_output,
+            encoding="utf-8",
         )
-    except OSError as error:
-        print(f"ERROR: Could not start Icarus Verilog: {error}")
-        return 1
 
-    if compile_result.stdout:
-        print(compile_result.stdout)
-
-    if compile_result.stderr:
-        print(compile_result.stderr)
-
-    if compile_result.returncode != 0:
-        print(f"COMPILATION FAILED: {category}")
-        return compile_result.returncode
-
-    # Step 2: Run the compiled simulation using VVP.
-    run_cmd = [vvp, str(out_path)]
-
-    print(f"\n[{category.upper()}] Executing simulation...")
-    print("Running:", " ".join(run_cmd))
-
-    try:
-        exec_result = subprocess.run(
-            run_cmd,
-            capture_output=True,
-            text=True,
-            cwd=str(ROOT),
-            check=False,
-        )
-    except OSError as error:
-        print(f"ERROR: Could not start VVP: {error}")
-        return 1
-
-    if exec_result.stdout:
-        print(exec_result.stdout)
-
-    if exec_result.stderr:
-        print(exec_result.stderr)
-
-    # Step 3: Save the process result.
-    if exec_result.returncode == 0:
-        status = "PASS"
-        print(f"\n[{category.upper()}] Simulation process completed.")
-    else:
-        status = "FAIL"
-        print(f"\n[{category.upper()}] Simulation process failed.")
-
-    summary = f"{category}: {status}\n"
-
-    (RESULTS_DIR / f"{category}_summary.txt").write_text(
-        summary,
-        encoding="utf-8",
-    )
-
-    return exec_result.returncode
+    return 1 if category_failed else 0
 
 
 def main():
-    parser = argparse.ArgumentParser(
-        description="Digital logic simulation runner"
-    )
-
+    parser = argparse.ArgumentParser(description="Digital logic simulation runner")
     parser.add_argument(
         "--category",
         choices=sorted(CATEGORY_FILES.keys()),
         help="Simulation category to run",
     )
-
     args = parser.parse_args()
 
     if args.category:
